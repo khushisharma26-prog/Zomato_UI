@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Zomato-style UI (Demo)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ===== Variables ===== */
+    :root{
+      --bg:#fafafa;
+      --card:#ffffff;
+      --muted:#6b7280;
+      --accent:#ff3b30; /* Zomato-like red */
+      --accent-2:#ff6b5f;
+      --glass: rgba(255,255,255,0.6);
+      --radius:14px;
+      --shadow: 0 6px 18px rgba(15,23,42,0.08);
+      --container:1200px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+      background: linear-gradient(180deg,#fff 0%, var(--bg) 100%);
+      color:#0f172a;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      padding:32px 20px;
+      display:flex;
+      justify-content:center;
+    }
+
+    .wrap{max-width:var(--container);width:100%}
+
+    /* ===== Header ===== */
+    header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      margin-bottom:28px;
+    }
+    .logo{display:flex;align-items:center;gap:12px}
+    .logo .mark{
+      width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));
+      display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:20px;box-shadow:var(--shadow)
+    }
+    .logo .title{font-size:18px;font-weight:700}
+
+    .controls{display:flex;align-items:center;gap:12px}
+    .location{
+      display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;background:var(--card);box-shadow:var(--shadow);
+    }
+    .btn{padding:8px 12px;border-radius:10px;background:var(--card);border:1px solid rgba(15,23,42,0.04);cursor:pointer}
+
+    /* ===== Search bar ===== */
+    .search-bar{display:flex;gap:12px;align-items:center;background:var(--card);padding:12px;border-radius:14px;box-shadow:var(--shadow);width:100%}
+    .search-bar input{border:0;outline:0;font-size:15px;padding:8px;background:transparent}
+    .search-left{display:flex;align-items:center;gap:12px;min-width:280px}
+    .search-right{display:flex;align-items:center;gap:8px}
+
+    /* ===== Main layout ===== */
+    main{display:grid;grid-template-columns:300px 1fr;gap:24px}
+
+    /* ===== Sidebar ===== */
+    .sidebar{position:sticky;top:32px}
+    .card{background:var(--card);border-radius:12px;padding:16px;box-shadow:var(--shadow)}
+    .filters h4{margin:0 0 12px 0}
+    .chip{display:inline-flex;align-items:center;gap:8px;padding:8px 10px;border-radius:999px;margin:6px 6px 0 0;background:#fff;border:1px solid rgba(15,23,42,0.04);cursor:pointer}
+
+    /* ===== Content ===== */
+    .hero{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+    .hero-left h2{margin:0;font-size:20px}
+    .hero-left p{margin:6px 0 0;color:var(--muted);font-size:14px}
+
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .rest-card{background:linear-gradient(180deg,var(--card),#fffbf9);border-radius:14px;padding:14px;border:1px solid rgba(15,23,42,0.04);display:flex;gap:12px;align-items:flex-start}
+    .rest-card img{width:140px;height:100px;object-fit:cover;border-radius:10px}
+    .rest-info{flex:1}
+    .rest-meta{display:flex;align-items:center;gap:8px;margin-top:8px}
+    .rating{background:#0ea5a2;color:white;padding:6px 8px;border-radius:8px;font-weight:700}
+    .cuisines{color:var(--muted);font-size:13px}
+
+    /* ===== Responsive ===== */
+    @media (max-width:1000px){
+      main{grid-template-columns:1fr;}
+      .grid{grid-template-columns:repeat(2,1fr)}
+      .sidebar{order:2}
+    }
+    @media (max-width:640px){
+      body{padding:16px}
+      header{flex-direction:column;align-items:stretch}
+      .search-bar{flex-direction:column;align-items:stretch}
+      .search-left{min-width:unset}
+      .grid{grid-template-columns:1fr}
+      .rest-card{flex-direction:column}
+      .rest-card img{width:100%;height:170px}
+    }
+
+    /* ===== Small niceties ===== */
+    .muted{color:var(--muted)}
+    .pill{display:inline-block;padding:6px 8px;border-radius:999px;border:1px solid rgba(15,23,42,0.06);font-size:13px}
+    .footer-note{margin-top:18px;color:var(--muted);font-size:13px}
+
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">
+        <div class="mark">Z</div>
+        <div class="title">Zomato-like</div>
+      </div>
+
+      <div style="flex:1;margin:0 16px">
+        <div class="search-bar">
+          <div class="search-left">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden style="opacity:0.7"><path d="M21 21l-4.35-4.35" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="11" cy="11" r="6" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></circle></svg>
+            <input placeholder="Search for restaurants, cuisines or dishes" />
+          </div>
+          <div class="search-right">
+            <div class="pill muted">Open now</div>
+            <div class="pill muted">Online payment</div>
+            <button class="btn">Search</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="location">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M12 11.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" stroke="#111827" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path><path d="M19.4 10.4C19.4 15.4 12 22 12 22s-7.4-6.6-7.4-11.6A7.4 7.4 0 0 1 12 1.4a7.4 7.4 0 0 1 7.4 9z" stroke="#111827" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          <div style="font-weight:600">Bengaluru</div>
+        </div>
+        <button class="btn">Sign in</button>
+      </div>
+    </header>
+
+    <main>
+      <aside class="sidebar">
+        <div class="card filters">
+          <h4>Filters</h4>
+          <div>
+            <button class="chip">🍽️ Veg</button>
+            <button class="chip">🔥 Popular</button>
+            <button class="chip">💳 Card accepted</button>
+            <button class="chip">🚚 Delivery</button>
+          </div>
+          <div style="margin-top:14px">
+            <h4>Cuisines</h4>
+            <div style="display:flex;flex-wrap:wrap;margin-top:8px">
+              <button class="chip">Indian</button>
+              <button class="chip">Chinese</button>
+              <button class="chip">Italian</button>
+              <button class="chip">Fast Food</button>
+              <button class="chip">Desserts</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <h4>Price range</h4>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button class="chip">₹</button>
+            <button class="chip">₹₹</button>
+            <button class="chip">₹₹₹</button>
+            <button class="chip">₹₹₹₹</button>
+          </div>
+        </div>
+
+        <div class="card footer-note" style="margin-top:14px">
+          <strong>Tip</strong>
+          <p class="muted" style="margin:8px 0 0">Use the search bar to quickly find dishes, or filter by cuisine to narrow results.</p>
+        </div>
+      </aside>
+
+      <section>
+        <div class="hero">
+          <div class="hero-left">
+            <h2>Restaurants near you</h2>
+            <p class="muted">Showing results in Bengaluru · 2,347 results</p>
+          </div>
+          <div class="hero-right">
+            <div class="pill">Sort by: Relevance</div>
+          </div>
+        </div>
+
+        <div class="grid">
+
+          <!-- Restaurant Card 1 -->
+          <article class="rest-card">
+            <img src="https://images.unsplash.com/photo-1553621042-f6e147245754?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder" alt="Restaurant image">
+            <div class="rest-info">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div>
+                  <h3 style="margin:0;font-size:16px">The Spice Villa</h3>
+                  <div class="cuisines">North Indian, Chinese • ₹₹ • 25–35 mins</div>
+                </div>
+                <div class="rating">4.5</div>
+              </div>
+              <div class="rest-meta">
+                <div class="muted">₹400 for two</div>
+                <div style="flex:1"></div>
+                <div class="pill">50% OFF</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Restaurant Card 2 -->
+          <article class="rest-card">
+            <img src="https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder" alt="Restaurant image">
+            <div class="rest-info">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div>
+                  <h3 style="margin:0;font-size:16px">Green Bowl Cafe</h3>
+                  <div class="cuisines">Healthy, Salads • ₹₹ • 20–30 mins</div>
+                </div>
+                <div class="rating">4.6</div>
+              </div>
+              <div class="rest-meta">
+                <div class="muted">₹350 for two</div>
+                <div style="flex:1"></div>
+                <div class="pill">Free delivery</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Restaurant Card 3 -->
+          <article class="rest-card">
+            <img src="https://images.unsplash.com/photo-1499028344343-cd173ffc68a9?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder" alt="Restaurant image">
+            <div class="rest-info">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div>
+                  <h3 style="margin:0;font-size:16px">Pasta Fresco</h3>
+                  <div class="cuisines">Italian, Pizza • ₹₹₹ • 30–40 mins</div>
+                </div>
+                <div class="rating">4.3</div>
+              </div>
+              <div class="rest-meta">
+                <div class="muted">₹700 for two</div>
+                <div style="flex:1"></div>
+                <div class="pill">20% OFF</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Repeat a few -->
+          <article class="rest-card">
+            <img src="https://images.unsplash.com/photo-1525610553991-2bede1a236e2?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder" alt="Restaurant image">
+            <div class="rest-info">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div>
+                  <h3 style="margin:0;font-size:16px">Sizzling Wok</h3>
+                  <div class="cuisines">Chinese, Asian • ₹₹ • 25–35 mins</div>
+                </div>
+                <div class="rating">4.2</div>
+              </div>
+              <div class="rest-meta">
+                <div class="muted">₹450 for two</div>
+                <div style="flex:1"></div>
+                <div class="pill">30% OFF</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="rest-card">
+            <img src="https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder" alt="Restaurant image">
+            <div class="rest-info">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div>
+                  <h3 style="margin:0;font-size:16px">Curry Corner</h3>
+                  <div class="cuisines">South Indian • ₹ • 15–25 mins</div>
+                </div>
+                <div class="rating">4.0</div>
+              </div>
+              <div class="rest-meta">
+                <div class="muted">₹200 for two</div>
+                <div style="flex:1"></div>
+                <div class="pill">Cash on delivery</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="rest-card">
+            <img src="https://images.unsplash.com/photo-1541542684-1b1cb6b9f5f3?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder" alt="Restaurant image">
+            <div class="rest-info">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div>
+                  <h3 style="margin:0;font-size:16px">Sweet Tooth</h3>
+                  <div class="cuisines">Desserts, Bakery • ₹ • 10–20 mins</div>
+                </div>
+                <div class="rating">4.7</div>
+              </div>
+              <div class="rest-meta">
+                <div class="muted">₹300 for two</div>
+                <div style="flex:1"></div>
+                <div class="pill">Buy 1 Get 1</div>
+              </div>
+            </div>
+          </article>
+
+
+        </div>
+
+        <div class="footer-note">End of results</div>
+      </section>
+    </main>
+
+  </div>
+</body>
+</html>
